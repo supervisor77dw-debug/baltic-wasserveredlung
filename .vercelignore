@@ -1,0 +1,14 @@
+# Nicht referenzierte Originale und Testdateien nicht ausliefern (bleiben im Repository)
+test/
+assets/brand/logo-signet.svg
+assets/brand/logo-white.svg
+assets/images/anlage-schwarz-original.png
+assets/images/anlage-weiss-original.png
+assets/images/bild-6-original.png
+assets/images/bild-7-original.png
+assets/images/connect-bild1-original.png
+assets/images/content-water-01.png
+assets/images/content-water-02.png
+assets/images/content-water-03.png
+assets/images/edelstein-magnesium-original.jpg
+assets/images/header-original.png

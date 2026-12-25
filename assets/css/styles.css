@@ -541,6 +541,7 @@ p { max-width: 66ch; margin: 0 0 1rem; }
 .contact-form textarea { min-height: 130px; resize: vertical; }
 .contact-form .btn { margin-top: .25rem; }
 .contact-form .btn:disabled { cursor: progress; opacity: .7; }
+.contact-form [aria-invalid="true"] { border-color: #ffd2c2; }
 .form-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .form-status { margin: 1rem 0 0; font-size: .95rem; font-weight: 600; }
 .form-status[data-state="ok"] { color: var(--color-aqua); }

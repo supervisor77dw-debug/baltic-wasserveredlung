@@ -122,11 +122,31 @@ const contactForm=document.querySelector('form[data-contact-form]');
 if(contactForm&&window.fetch){
   const submitBtn=contactForm.querySelector('button[type="submit"]');
   const statusEl=contactForm.querySelector('.form-status');
-  const startField=contactForm.querySelector('input[name="_t"]');
   const btnLabel=submitBtn.textContent;
   const MSG_OK='Vielen Dank. Ihre Nachricht wurde erfolgreich übermittelt.';
   const MSG_ERR='Die Nachricht konnte leider nicht gesendet werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns telefonisch.';
-  if(startField) startField.value=String(Date.now());
+  // Fill duration is measured in the browser only (monotonic, independent of the visitor's clock).
+  let startedAt=performance.now();
+  const FIELD_ERRORS={
+    vorname:['Vorname','Vorname: höchstens 80 Zeichen.'],
+    nachname:['Nachname','Nachname: höchstens 80 Zeichen.'],
+    email:['E-Mail','E-Mail: bitte eine vollständige Adresse angeben, z. B. name@beispiel.de.'],
+    telefon:['Telefon','Telefonnummer: bitte nur Ziffern, Leerzeichen und + ( ) / . - verwenden.'],
+    nachricht:['Nachricht','Nachricht: mindestens 2 und höchstens 5000 Zeichen, höchstens 3 Links.']
+  };
+  const clearInvalid=()=>contactForm.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+  const errorText=(status,result)=>{
+    if(status===429) return 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in 10 Minuten erneut oder rufen Sie uns an.';
+    if(status===413) return 'Die Nachricht ist zu lang. Bitte kürzen Sie den Text.';
+    if(status!==400||!Array.isArray(result.fields)) return MSG_ERR;
+    const known=result.fields.filter(key=>Object.prototype.hasOwnProperty.call(FIELD_ERRORS,key));
+    if(!known.length) return MSG_ERR;
+    const inputs=known.map(key=>contactForm.elements[FIELD_ERRORS[key][0]]);
+    inputs.forEach(input=>input.setAttribute('aria-invalid','true'));
+    inputs[0].focus();
+    return 'Bitte prüfen Sie Ihre Eingaben. '+known.map(key=>FIELD_ERRORS[key][1]).join(' ');
+  };
+  contactForm.addEventListener('input',event=>event.target.removeAttribute('aria-invalid'));
   const showStatus=(text,state)=>{
     statusEl.textContent=text;
     statusEl.dataset.state=state;
@@ -136,10 +156,13 @@ if(contactForm&&window.fetch){
     event.preventDefault();
     if(!contactForm.reportValidity()) return;
     const payload=Object.fromEntries(new FormData(contactForm).entries());
+    payload._ms=Math.round(performance.now()-startedAt);
+    clearInvalid();
     submitBtn.disabled=true;
     submitBtn.setAttribute('aria-busy','true');
     submitBtn.textContent='Wird gesendet …';
     statusEl.hidden=true;
+    let message=MSG_ERR;
     try{
       const response=await fetch(contactForm.getAttribute('action'),{
         method:'POST',
@@ -147,12 +170,15 @@ if(contactForm&&window.fetch){
         body:JSON.stringify(payload)
       });
       const result=await response.json().catch(()=>({}));
-      if(!response.ok||!result.ok) throw new Error('send');
+      if(!response.ok||!result.ok){
+        message=errorText(response.status,result);
+        throw new Error('send');
+      }
       contactForm.reset();
-      if(startField) startField.value=String(Date.now());
+      startedAt=performance.now();
       showStatus(MSG_OK,'ok');
     }catch(error){
-      showStatus(MSG_ERR,'error');
+      showStatus(message,'error');
     }finally{
       submitBtn.disabled=false;
       submitBtn.removeAttribute('aria-busy');

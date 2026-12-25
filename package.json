@@ -2,6 +2,7 @@
   "name": "baltic-wasserveredlung",
   "private": true,
   "description": "Statische Website; einzige Server-Funktion: api/contact.js (Kontaktformular per SMTP).",
+  "scripts": { "test": "node --test" },
   "engines": { "node": ">=20" },
   "dependencies": {
     "nodemailer": "10.2.1"

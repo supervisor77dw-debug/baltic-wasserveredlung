@@ -103,7 +103,7 @@ Ablauf: Browser → HTTPS-POST `/api/contact` (`api/contact.js`, Vercel Node Fun
 - Felder: Vorname, Nachname, E-Mail (Pflicht), Telefon, Nachricht (Pflicht); Längengrenzen 80/80/254/40/5000 Zeichen, Request maximal 10 KB
 - Nur `POST`, JSON oder `application/x-www-form-urlencoded`, nur von der eigenen Domain bzw. eigenen Vercel-Deployments (Origin-Prüfung)
 - `From` = Baltic-Absender aus `CONTACT_FROM`; Besucheradresse nur als `Reply-To`; Steuerzeichen werden aus einzeiligen Feldern entfernt
-- Spamschutz: Honeypot-Feld `website`, Mindestausfüllzeit 3 s (`_t`), höchstens 3 Links, Rate Limit 5 Anfragen je IP in 10 Minuten (je Funktionsinstanz). Kein Captcha
+- Spamschutz: Honeypot-Feld `bw_leer`, Mindestausfüllzeit 3 s (`_ms`, nur im Browser gemessen), höchstens 3 Links, Rate Limit 5 Anfragen je IP in 10 Minuten (je Funktionsinstanz). Kein Captcha
 - Der Browser erhält nur allgemeine Fehlercodes, keine internen Details
 
 Environment Variables (nur in Vercel, nie im Repository):

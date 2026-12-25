@@ -176,9 +176,13 @@ async function handler(req, res) {
     return send(res, err.status || 400, { ok: false, error: 'request' });
   }
 
-  // Honeypot oder zu schnelles Ausfuellen: still als Erfolg quittieren, nichts versenden
-  const started = Number(data._t || 0);
-  if (str(data.website).trim() || (started > 0 && now - started < MIN_FILL_MS)) {
+  // Honeypot oder zu schnelles Ausfuellen: still als Erfolg quittieren, nichts versenden.
+  // _ms ist die im Browser gemessene Ausfuelldauer. Besucher- und Serveruhr nie vergleichen.
+  // Ohne _ms (kein JavaScript, noch geladene alte Seite) entfaellt die Zeitpruefung.
+  const honeypot = str(data.bw_leer).trim() !== '';
+  const tooFast = String(data._ms ?? '') !== '' && Number(data._ms) < MIN_FILL_MS;
+  if (honeypot || tooFast) {
+    console.warn(`contact: verworfen (${honeypot ? 'honeypot' : 'zu schnell'})`);
     return send(res, 200, { ok: true });
   }
 
